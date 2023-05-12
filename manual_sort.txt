@@ -1,0 +1,24 @@
+\1. Firstly, cd to result output directory of kilosort
+2. Double check there is file called params.py
+3. On terminal, type phy extract-waveforms params.py (otherwise, feature view will not load)
+4. On terminal, type phy template-gui params.py
+5. Some metadata in the cluster view: stored in cluster_info.tsv. In order to make this
+   file show up, you need to do make at least some action (either manually label or )
+   cluster) and then click save in phy
+5. Spike sorting flowchart: 
+	1). look at each cluster: whether look like noise
+		i: look at amplitude view: whether amplitude is consistant
+		ii: look at # spikes
+	2). look at each cluster: whether can split them
+		i: look at amplitude view: whether normal distriution
+		ii: look at auto-correlogram: whether there is a gap around 0 (refractory period)
+		iii: look at feature view: whether can split the clusters
+	3). look at each cluster and similar clusters: whether can merge them (don't have to merge multi-units)
+		i: look at channel position: whether channels are close
+		ii: look at amplitude view: whether similar distributions
+		iii: look at cross-correlogram: there shouldn't be a gap around 0
+		iv: look at auto-correlogram: they should have similar shape
+		v: look at waveform & feature view
+	
+6. to merge, split or move clusters, got to phy.readthedocs.io/en/latest/clustering/ 
+   for more info
