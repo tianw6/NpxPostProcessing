@@ -20,7 +20,7 @@ addpath(genpath('~/npy-matlab'))
 %% set paths for where to find your data
 
 myKsDir = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/';
-myKsDir1 = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
+myKsDir = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
 
 % myEventTimes = load('C:\...\data\someEventTimes.mat'); % a vector of times in seconds of some event to align to
 
@@ -32,155 +32,99 @@ sp = loadKSdir(myKsDir)
 % sp.clu are cluster identities
 % spikes from clusters labeled "noise" have already been omitted
 
+ 
+%% Computing some useful details about spikes/neurons (like depths)
+
+[spikeAmps, spikeDepths, templateYpos, tempAmps, tempsUnW, tempDur, tempPeakWF] = ...
+    templatePositionsAmplitudes(sp.temps, sp.winv, sp.ycoords, sp.spikeTemplates, sp.tempScalingAmps);
+
 %% Plotting a driftmap
-% 
-% [spikeTimes, spikeAmps, spikeDepths, spikeSites] = ksDriftmap(myKsDir);
-% figure; plotDriftmap(spikeTimes, spikeAmps, spikeDepths);
-% 
-% %% basic quantification of spiking plot
-% 
-% depthBins = 0:40:3840;
-% ampBins = 0:30:min(max(spikeAmps),800);
-% recordingDur = sp.st(end);
-% 
-% [pdfs, cdfs] = computeWFampsOverDepth(spikeAmps, spikeDepths, ampBins, depthBins, recordingDur);
-% plotWFampCDFs(pdfs, cdfs, ampBins, depthBins);
-% 
-% 
-% %% Plotting some basics about LFPs
-% 
-% lfpD = dir(fullfile(myKsDir, '*.lf.bin')); % LFP file from spikeGLX specifically
-% lfpFilename = fullfile(myKsDir, lfpD(1).name);
-% 
-% lfpFs = 2500;  % neuropixels phase3a
-% nChansInFile = 385;  % neuropixels phase3a, from spikeGLX
-% 
-% [lfpByChannel, allPowerEst, F, allPowerVar] = ...
-%     lfpBandPower(lfpFilename, lfpFs, nChansInFile, []);
-% 
-% chanMap = readNPY(fullfile(myKsDir, 'channel_map.npy'));
-% nC = length(chanMap);
-% 
-% allPowerEst = allPowerEst(:,chanMap+1)'; % now nChans x nFreq
-% 
-% % plot LFP power
-% dispRange = [0 100]; % Hz
-% marginalChans = [10:50:nC];
-% freqBands = {[1.5 4], [4 10], [10 30], [30 80], [80 200]};
-% 
-% plotLFPpower(F, allPowerEst, dispRange, marginalChans, freqBands);
-% 
-% %% Computing some useful details about spikes/neurons (like depths)
-% 
-% [spikeAmps, spikeDepths, templateYpos, tempAmps, tempsUnW, tempDur, tempPeakWF] = ...
-%     templatePositionsAmplitudes(sp.temps, sp.winv, sp.ycoords, sp.spikeTemplates, sp.tempScalingAmps);
-% 
-% %% load synchronization data
-% 
-% syncChanIndex = 385;
-% syncDat = extractSyncChannel(myKsDir, nChansInFile, syncChanIndex);
-% 
-% eventTimes = spikeGLXdigitalParse(syncDat, lfpFs);
-% 
-% % - eventTimes{1} contains the sync events from digital channel 1, as three cells: 
-% % - eventTimes{1}{1} is the times of all events
-% % - eventTimes{1}{2} is the times the digital bit went from off to on
-% % - eventTimes{1}{2} is the times the digital bit went from on to off
-% 
-% % To make a timebase conversion, e.g. between two probes:
-% % [~,b] = makeCorrection(syncTimesProbe1, syncTimesProbe2, false);
-% 
-% % and to apply it:
-% % correctedSpikeTimes = applyCorrection(spikeTimesProbe2, b);
-% 
-% 
-% %% Looking at PSTHs aligned to some event
-% 
-% % if you now have a vector of relevant event times, called eventTimes (but
-% % not the cell array as above, just a vector):
-% 
-% window = [-0.3 1]; % look at spike times from 0.3 sec before each event to 1 sec after
-% 
-% % if your events come in different types, like different orientations of a
-% % visual stimulus, then you can provide those values as "trial groups",
-% % which will be used to construct a tuning curve. Here we just give a
-% % vector of all ones. 
-% trialGroups = ones(size(eventTimes)); 
-% 
-% psthViewer(sp.st, sp.clu, eventTimes, window, trialGroups);
-% 
-% % use left/right arrows to page through the clusters
-% 
-% 
-% %% PSTHs across depth
-% 
-% depthBinSize = 80; % in units of the channel coordinates, in this case µm
-% timeBinSize = 0.01; % seconds
-% bslWin = [-0.2 -0.05]; % window in which to compute "baseline" rates for normalization
-% psthType = 'norm'; % show the normalized version
-% eventName = 'stimulus onset'; % for figure labeling
-% 
-% [timeBins, depthBins, allP, normVals] = psthByDepth(spikeTimes, spikeDepths, ...
-%     depthBinSize, timeBinSize, eventTimes, window, bslWin);
-% 
-% figure;
-% plotPSTHbyDepth(timeBins, depthBins, allP, eventName, psthType);
-% 
 
-%% Loading raw waveforms
+[spikeTimes, spikeAmps, spikeSites] = ksDriftmap(myKsDir);
+figure; plotDriftmap(spikeTimes, spikeAmps, spikeDepths);
 
-% To get the true waveforms of the spikes (not just kilosort's template
-% shapes), use the getWaveForms function:
-cluster = 1; 
-gwfparams.dataDir = myKsDir1;    % KiloSort/Phy output folder
-apD = dir(fullfile(myKsDir1, '*ap*.bin')); % AP band file from spikeGLX specifically
-gwfparams.fileName = apD(1).name;         % .dat file containing the raw 
+%% basic quantification of spiking plot
 
-gwfparams.dataType = 'int16';            % Data type of .dat file (this should be BP filtered)
-gwfparams.nCh = sp.n_channels_dat;       % Number of channels that were streamed to disk in .dat file
-gwfparams.wfWin = [-40 41];              % Number of samples before and after spiketime to include in waveform
-gwfparams.nWf = sum(sp.clu == cluster);                    % Number of waveforms per unit to pull out
+depthBins = 0:40:3840;
+ampBins = 0:30:min(max(spikeAmps),800);
+recordingDur = sp.st(end);
+
+[pdfs, cdfs] = computeWFampsOverDepth(spikeAmps, spikeDepths, ampBins, depthBins, recordingDur);
+plotWFampCDFs(pdfs, cdfs, ampBins, depthBins);
 
 
-% aa = readNPY([myKsDir 'spike_times.npy']);
-% dd = readNPY([myKsDir 'spike_clusters.npy']);
+%% Plotting some basics about LFPs
 
-gwfparams.spikeTimes = ceil(sp.st(sp.clu==cluster)*30000); % Vector of cluster spike times (in samples) same length as .spikeClusters
-% gwfparams.spikeTimes = aa(sp.clu==cluster); % Vector of cluster spike times (in samples) same length as .spikeClusters
+lfpD = dir(fullfile(myKsDir, '*.lf.bin')); % LFP file from spikeGLX specifically
+lfpFilename = fullfile(myKsDir, lfpD(1).name);
 
-gwfparams.spikeClusters = sp.clu(sp.clu==cluster);
+lfpFs = 2500;  % neuropixels phase3a
+nChansInFile = 385;  % neuropixels phase3a, from spikeGLX
 
-wf = getWaveForms(gwfparams);
+[lfpByChannel, allPowerEst, F, allPowerVar] = ...
+    lfpBandPower(lfpFilename, lfpFs, nChansInFile, []);
 
+chanMap = readNPY(fullfile(myKsDir, 'channel_map.npy'));
+nC = length(chanMap);
 
-%% extract centroid of channel  
+allPowerEst = allPowerEst(:,chanMap+1)'; % now nChans x nFreq
 
-wfMean = squeeze(wf.waveFormsMean);
-waveform = squeeze(wf.waveForms);
+% plot LFP power
+dispRange = [0 100]; % Hz
+marginalChans = [10:50:nC];
+freqBands = {[1.5 4], [4 10], [10 30], [30 80], [80 200]};
 
-% figure; hold on
-% for ii = 1:300
-%     plot(wfMean(ii,:) + ii)
-% end
-
-figure;hold on
-
-for ii = 1:300
-    plot(wfMean(ii,:)'+ii)
-end
-
-%% these are templates 
-% temps = sp.temps;
-% 
-% figure; hold on
-% for ii = 245:255
-%     plot(squeeze(temps(373,:,ii)));
-%     pause();
-% end
-%%
+plotLFPpower(F, allPowerEst, dispRange, marginalChans, freqBands);
 
 
-figure; 
-imagesc(squeeze(wf.waveFormsMean))
-set(gca, 'YDir', 'normal'); xlabel('time (samples)'); ylabel('channel number'); 
-colormap(colormap_BlueWhiteRed); caxis([-1 1]*max(abs(caxis()))/2); box off;
+%% load synchronization data
+
+syncChanIndex = 385;
+syncDat = extractSyncChannel(myKsDir, nChansInFile, syncChanIndex);
+
+eventTimes = spikeGLXdigitalParse(syncDat, lfpFs);
+
+% - eventTimes{1} contains the sync events from digital channel 1, as three cells: 
+% - eventTimes{1}{1} is the times of all events
+% - eventTimes{1}{2} is the times the digital bit went from off to on
+% - eventTimes{1}{2} is the times the digital bit went from on to off
+
+% To make a timebase conversion, e.g. between two probes:
+% [~,b] = makeCorrection(syncTimesProbe1, syncTimesProbe2, false);
+
+% and to apply it:
+% correctedSpikeTimes = applyCorrection(spikeTimesProbe2, b);
+
+
+%% Looking at PSTHs aligned to some event
+
+% if you now have a vector of relevant event times, called eventTimes (but
+% not the cell array as above, just a vector):
+
+window = [-0.3 1]; % look at spike times from 0.3 sec before each event to 1 sec after
+
+% if your events come in different types, like different orientations of a
+% visual stimulus, then you can provide those values as "trial groups",
+% which will be used to construct a tuning curve. Here we just give a
+% vector of all ones. 
+trialGroups = ones(size(eventTimes)); 
+
+psthViewer(sp.st, sp.clu, eventTimes, window, trialGroups);
+
+% use left/right arrows to page through the clusters
+
+
+%% PSTHs across depth
+
+depthBinSize = 80; % in units of the channel coordinates, in this case µm
+timeBinSize = 0.01; % seconds
+bslWin = [-0.2 -0.05]; % window in which to compute "baseline" rates for normalization
+psthType = 'norm'; % show the normalized version
+eventName = 'stimulus onset'; % for figure labeling
+
+[timeBins, depthBins, allP, normVals] = psthByDepth(spikeTimes, spikeDepths, ...
+    depthBinSize, timeBinSize, eventTimes, window, bslWin);
+
+figure;
+plotPSTHbyDepth(timeBins, depthBins, allP, eventName, psthType);
+
