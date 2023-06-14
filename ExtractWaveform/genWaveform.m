@@ -9,6 +9,10 @@ clear; close all; clc
 % there
 myKsDir1 = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
 filename = '4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_t0.imec0.ap.bin';
+
+% myKsDir1 = '/media/chandramoulichandrasekaran/extradrive2/Chand/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0/';
+% filename = 'TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0.ap.bin';
+
 % add path to Dan's package
 addpath('~/Documents/neuropixel-utils');
 
