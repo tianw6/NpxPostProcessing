@@ -22,6 +22,9 @@ addpath(genpath('~/npy-matlab'))
 myKsDir = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/';
 myKsDir = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
 
+myKsDir1 = '/media/chandramoulichandrasekaran/extradrive2/Chand/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0/';
+filename = 'TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0.ap.bin';
+
 % myEventTimes = load('C:\...\data\someEventTimes.mat'); % a vector of times in seconds of some event to align to
 
 %% Loading data from kilosort/phy easily

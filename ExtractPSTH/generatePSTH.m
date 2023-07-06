@@ -1,9 +1,10 @@
-
+clear all; close all;
 addpath(genpath('~/Documents/spikes'))
 addpath(genpath('~/npy-matlab'))
 
 
 myKsDir = '/home/chandramoulichandrasekaran/TIBERIUS_COLGRID_DLPFC_0613_buttom/';
+myKsDir = '/media/chandramoulichandrasekaran/extradrive2/Chand/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0/';
 clusterInfo = tdfread([myKsDir 'cluster_info.tsv']);
 
 % load eventStructure
@@ -31,14 +32,14 @@ n = length(pre:0.001:post);
 
 
 % set the minimum spike numbers 
-n_spikeThresh = 500;
+n_spikeThresh = 5000;
 
 cluId = clusterInfo.cluster_id(clusterInfo.n_spikes > n_spikeThresh);
 
 firingRatesAverage = [];
 
 for jj = 1:length(cluId)
-
+    
     id = cluId(jj);
     spikeTime = allSpikeTime(allSpikeClu == id);
 
@@ -59,14 +60,14 @@ for jj = 1:length(cluId)
     lgcnt = 1;
     rgcnt = 1;
 
-
+%     figure;
     for ii = 1:length(eventStruct)
     
 
         % align to targets
 %         alignment = eventStruct(ii).TrialEventTimes.TargetDrawnTime./nidqSR;
         % align to checkerboard
-        alignment = eventStruct(ii).TrialEventTimes.CheckerboardDrawnTime./nidqSR;
+       alignment = eventStruct(ii).TrialEventTimes.CheckerboardDrawnTime./nidqSR;
         % align to movement
 %         alignment = eventStruct(ii).TrialEventTimes.CheckerboardDrawnTime./nidqSR + eventStruct(ii).RT/1000;
 
@@ -78,7 +79,12 @@ for jj = 1:length(cluId)
                     rLR(lrcnt,ceil(1000.*(spikeTime(currIdx)+preV-alignment))) = 1;
                     rFR_LR(lrcnt,:) = conv(rLR(lrcnt,:),g,'same');
                     RL = rFR_LR(:,201:end-200);
+
+%                     subplot(5,1,2); hold on
+%                     plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),lrcnt,'.','color',[.8 0 0]);
+
                     lrcnt = lrcnt + 1;
+
             end
     
             % RR
@@ -87,7 +93,12 @@ for jj = 1:length(cluId)
                     rFR_RR(rrcnt,:) = conv(rRR(rrcnt,:),g,'same');
                     RR = rFR_RR(:,201:end-200);
 
-                    rrcnt = rrcnt + 1;            
+%                     subplot(5,1,3); hold on
+%                     plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),rrcnt,'.','color',[.4 0 0]);
+
+                    rrcnt = rrcnt + 1;   
+
+
             end
     
             % GL
@@ -96,7 +107,11 @@ for jj = 1:length(cluId)
                     rFR_LG(lgcnt,:) = conv(rLG(lgcnt,:),g,'same');
                     GL = rFR_LG(:,201:end-200);
 
-                    lgcnt = lgcnt + 1;            
+%                     subplot(5,1,4); hold on
+%                     plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),lgcnt,'.','color',[0 0.8 0]);  
+
+                    lgcnt = lgcnt + 1;   
+
             end
     
             % GR
@@ -105,7 +120,11 @@ for jj = 1:length(cluId)
                     rFR_RG(rgcnt,:) = conv(rRG(rgcnt,:),g,'same');
                     GR = rFR_RG(:,201:end-200);
 
-                    rgcnt = rgcnt + 1;            
+%                     subplot(5,1,5); hold on
+%                     plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),rgcnt,'.','color',[0 0.4 0]);
+
+                    rgcnt = rgcnt + 1;  
+
             end        
     
     
@@ -116,24 +135,25 @@ for jj = 1:length(cluId)
     end
     
     
-    figure; hold on
-    
-    t = [pre+0.2:0.001:post-0.2];
-    plot(t,nanmean(RR),'--','color',[0.4 0 0.2])
-    hold on
-    plot(t,nanmean(RL),'-','color',[ 0.8 0 0]);
-    hold on
-    plot(t,nanmean(GR),'--','color',[0 0.4 0.2])
-    hold on
-    plot(t,nanmean(GL),'-','color',[ 0.0 0.8 0]);
-    hold on
-    
-    xline([0],'color','k','linestyle','--');
-    yline([5],'color','k','linestyle','--');
+%     subplot(5,1,1); hold on
+%     
+%     t = [pre+0.2:0.001:post-0.2];
+%     plot(t,nanmean(RR),'--','color',[0.4 0 0.2])
+%     hold on
+%     plot(t,nanmean(RL),'-','color',[ 0.8 0 0]);
+%     hold on
+%     plot(t,nanmean(GR),'--','color',[0 0.4 0.2])
+%     hold on
+%     plot(t,nanmean(GL),'-','color',[ 0.0 0.8 0]);
+%     hold on
+%     
+%     xline([0],'color','k','linestyle','--');
+%     yline([5],'color','k','linestyle','--');
+% 
+%     title(['cluster: ' num2str(id)])
+%     set(gcf,'position',[1000,1000,5000,5000])
 
-    title(['cluster: ' num2str(id)])
-
-    pause();
+%     pause();
 
 
     firingRatesAverage(jj,1,1,:) = nanmean(RL);
@@ -229,3 +249,37 @@ for ii = 1:m
 end
 
 
+
+% cosmetic code
+
+set(gcf, 'Color', 'w');
+axis off; 
+axis tight;
+set(gca, 'LooseInset', [ 0 0 0 0 ]);
+xlabel('PC1');
+ylabel('PC3');
+zlabel('PC2');
+axis vis3d;
+axis equal
+
+
+view([-28 -17])
+
+tv = ThreeVector(gca);
+tv.axisInset = [1 1]; % in cm [left bottom]
+tv.vectorLength = 2; % in cm
+tv.fontSize = 15; % font size used for axis labels
+tv.fontColor = 'k'; % font color used for axis labels
+tv.lineWidth = 3; % line width used for axis vectors
+tv.lineColor = 'k'; % line color used for axis vectors
+tv.update();
+rotate3d on;
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% very important: set ax.SortMethod = 'childorder' to solve the dash
+%%%%%% line export error
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ax = gca;
+ax.SortMethod = 'childorder';
+
+% print('-painters','-depsc',['~/Desktop/DLPFC_pca','.eps']);

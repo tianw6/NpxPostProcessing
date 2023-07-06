@@ -7,11 +7,11 @@ clear; close all; clc
 
 % location of neuropixel raw data. Make sure the kilosort output is also
 % there
-myKsDir1 = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
-filename = '4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_t0.imec0.ap.bin';
+% myKsDir1 = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
+% filename = '4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_t0.imec0.ap.bin';
 
-% myKsDir1 = '/media/chandramoulichandrasekaran/extradrive2/Chand/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0/';
-% filename = 'TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0.ap.bin';
+myKsDir1 = '/media/chandramoulichandrasekaran/TianSSD/testNeuropixel/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0';
+filename = 'TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0.ap.bin';
 
 % add path to Dan's package
 addpath('~/Documents/neuropixel-utils');
@@ -28,7 +28,8 @@ metrics = ks.computeMetrics();
 % plot all templete waveforms: what is plotted here are templates
 figure('Position', [1000,1000,1000,2000]); hold on
 metrics.plotClusterWaveformAtCentroid()
-% print('-painters', '-depsc', './waveformsAll.pdf', '-r300')
+
+% print('-painters', '-depsc', '~/Desktop/waveformsAll.eps', '-r300')
 
 %% extract raw waveforms
 % all of the channel id here has base of 1, while channel id in phy has

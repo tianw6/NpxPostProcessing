@@ -1,4 +1,4 @@
-
+clear all; close all;
 addpath(genpath('~/Documents/spikes'))
 addpath(genpath('~/npy-matlab'))
 
@@ -37,8 +37,8 @@ cluId = clusterInfo.cluster_id(clusterInfo.n_spikes > n_spikeThresh);
 
 firingRatesAverage = [];
 
-for jj = 1:length(cluId)
-
+for jj = 1:3%length(cluId)
+    
     id = cluId(jj);
     spikeTime = allSpikeTime(allSpikeClu == id);
 
@@ -59,7 +59,7 @@ for jj = 1:length(cluId)
     lgcnt = 1;
     rgcnt = 1;
 
-
+    figure;
     for ii = 1:length(eventStruct)
     
 
@@ -78,7 +78,12 @@ for jj = 1:length(cluId)
                     rLR(lrcnt,ceil(1000.*(spikeTime(currIdx)+preV-alignment))) = 1;
                     rFR_LR(lrcnt,:) = conv(rLR(lrcnt,:),g,'same');
                     RL = rFR_LR(:,201:end-200);
+
+                    subplot(5,1,2); hold on
+                    plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),lrcnt,'.','color',[.8 0 0]);
+
                     lrcnt = lrcnt + 1;
+
             end
     
             % RR
@@ -87,7 +92,12 @@ for jj = 1:length(cluId)
                     rFR_RR(rrcnt,:) = conv(rRR(rrcnt,:),g,'same');
                     RR = rFR_RR(:,201:end-200);
 
-                    rrcnt = rrcnt + 1;            
+                    subplot(5,1,3); hold on
+                    plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),rrcnt,'.','color',[.4 0 0]);
+
+                    rrcnt = rrcnt + 1;   
+
+
             end
     
             % GL
@@ -96,7 +106,11 @@ for jj = 1:length(cluId)
                     rFR_LG(lgcnt,:) = conv(rLG(lgcnt,:),g,'same');
                     GL = rFR_LG(:,201:end-200);
 
-                    lgcnt = lgcnt + 1;            
+                    subplot(5,1,4); hold on
+                    plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),lgcnt,'.','color',[0 0.8 0]);  
+
+                    lgcnt = lgcnt + 1;   
+
             end
     
             % GR
@@ -105,7 +119,11 @@ for jj = 1:length(cluId)
                     rFR_RG(rgcnt,:) = conv(rRG(rgcnt,:),g,'same');
                     GR = rFR_RG(:,201:end-200);
 
-                    rgcnt = rgcnt + 1;            
+                    subplot(5,1,5); hold on
+                    plot(ceil(1000.*(spikeTime(currIdx)+preV-alignment)),rgcnt,'.','color',[0 0.4 0]);
+
+                    rgcnt = rgcnt + 1;  
+
             end        
     
     
@@ -116,7 +134,7 @@ for jj = 1:length(cluId)
     end
     
     
-    figure; hold on
+    subplot(5,1,1); hold on
     
     t = [pre+0.2:0.001:post-0.2];
     plot(t,nanmean(RR),'--','color',[0.4 0 0.2])
@@ -133,7 +151,7 @@ for jj = 1:length(cluId)
 
     title(['cluster: ' num2str(id)])
 
-    pause();
+    %pause();
 
 
     firingRatesAverage(jj,1,1,:) = nanmean(RL);
