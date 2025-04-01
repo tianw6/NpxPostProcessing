@@ -2,7 +2,7 @@
 % read digital events (channel 8-15) and trial start (channel 0)
 % and analong photobox data (channel 1)
 clear all;close all;clc
-addpath('./SpikeGLX_Datafile_Tools/MATLAB/');
+addpath('./utils/SpikeGLX_Datafile_Tools/MATLAB/');
 [meta, dataArray, digArray] = DemoReadSGLXData('D');
 
 
@@ -50,7 +50,7 @@ for ii = 1:size(t,2)
 end
 
 events = char(events);
-
+ 
 
 %% 1st way to read events (according to Chand's code)
 
@@ -172,32 +172,43 @@ end
 % end
 
 %% extract CFD and TF trials
+correctness = [eventStruct.correctness];
 
-date = '20230613';
-eventTable = struct2table(eventStruct);
+trimedEventStruct = eventStruct(correctness == 1 | correctness == 0 | correctness == 99);
+
+date = '20250331';
+eventTable = struct2table(trimedEventStruct);
 taskTable = eventTable(:, {'taskType'});
 taskCell = table2cell(taskTable);
 CFDtrials = strcmp(taskCell, 'CHKDLAY');
-TFtrials = strcmp(taskCell, 'COLGRID');
+% TFtrials = strcmp(taskCell, 'COLGRID');
+% CFtrials = strcmp(taskCell, 'CHKFRST');
 
-CFDeventStruct = eventStruct(CFDtrials);
-TFeventStruct = eventStruct(TFtrials);
+CFDeventStruct = trimedEventStruct(CFDtrials);
+% TFeventStruct = trimedEventStruct(TFtrials);
+% CFeventStruct = eventStruct(CFtrials);
 
-% since there are 2 TRSTART on 1st trial of each model loaded, trial number
+%% since there are 2 TRSTART on 1st trial of each model loaded, trial number
 % starts from 2
-CFDeventStruct = CFDeventStruct(2:end);
-TFeventStruct = TFeventStruct(2:end);
-% save(['./eventStorage/' date '/eventStruct.mat'], 'eventStruct');
-% save(['./eventStorage/' date '/CFDeventStruct.mat'], 'CFDeventStruct');
-% save(['./eventStorage/' date '/TFeventStruct.mat'], 'TFeventStruct');
 
+%%%%%%%%%%%%%%%%%% needs check later
 
-%% compare interval between Targets and checkerboard between Npx events and datalogger
+% CFDeventStruct = CFDeventStruct(2:end);
+% TFeventStruct = TFeventStruct(2:end);
+% CFeventStruct = CFeventStruct(3:end);
+
+save(['~/HDD1/events/Bilbo/' date '/eventStruct.mat'], 'eventStruct');
+save(['~/HDD1/events//Bilbo/' date '/CFDeventStruct.mat'], 'CFDeventStruct');
+% save(['~/HDD1/events/' date '/TFeventStruct.mat'], 'TFeventStruct');
+% save(['~/HDD1/events/' date '/CFeventStruct.mat'], 'CFeventStruct');
+
+%% sanity check: compare interval between Targets and checkerboard between Npx events and datalogger
 % aa = [];
 % for im = 1:length(TFeventStruct)
 %     aa(im) = (TFeventStruct(im).TrialEventTimes.CheckerboardDrawnTime - TFeventStruct(im).TrialEventTimes.TargetsDrawnTime)./SAMPLING_RATE;
 % end
-
+% 
+% histogram(aa)
 %% 2nd way to read events, modified by Tian (buggy; don't use it)
 
 %%%%%%%%%%%%%%%%%%%%%%%% bug: some TF tasks have both left and right

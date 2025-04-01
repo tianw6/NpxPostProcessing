@@ -3,8 +3,8 @@ addpath(genpath('~/Documents/spikes'))
 addpath(genpath('~/npy-matlab'))
 
 
-myKsDir = '/home/chandramoulichandrasekaran/TIBERIUS_COLGRID_DLPFC_0613_buttom/';
-myKsDir = '/media/chandramoulichandrasekaran/extradrive2/Chand/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0/';
+% myKsDir = '/media/tianwang/data/npx/TIBERIUS_COLGRID_DLPFC_0613_buttom/';
+myKsDir = '/media/tianwang/data/npx/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0/';
 clusterInfo = tdfread([myKsDir 'cluster_info.tsv']);
 
 % load eventStructure
@@ -25,14 +25,14 @@ nidqSR = 20000;
 %% 
 g = normpdf([-0.1:0.001:0.1],0,0.025);
 
-pre= -1;
+pre= -.4;
 preV = abs(pre);
 post = 1-0.001;
 n = length(pre:0.001:post);
 
 
 % set the minimum spike numbers 
-n_spikeThresh = 5000;
+n_spikeThresh = 3000;
 
 cluId = clusterInfo.cluster_id(clusterInfo.n_spikes > n_spikeThresh);
 
@@ -60,14 +60,14 @@ for jj = 1:length(cluId)
     lgcnt = 1;
     rgcnt = 1;
 
-%     figure;
+    figure;
     for ii = 1:length(eventStruct)
     
 
         % align to targets
-%         alignment = eventStruct(ii).TrialEventTimes.TargetDrawnTime./nidqSR;
+        alignment = eventStruct(ii).TrialEventTimes.TargetsDrawnTime./nidqSR;
         % align to checkerboard
-       alignment = eventStruct(ii).TrialEventTimes.CheckerboardDrawnTime./nidqSR;
+%        alignment = eventStruct(ii).TrialEventTimes.CheckerboardDrawnTime./nidqSR;
         % align to movement
 %         alignment = eventStruct(ii).TrialEventTimes.CheckerboardDrawnTime./nidqSR + eventStruct(ii).RT/1000;
 
@@ -137,23 +137,23 @@ for jj = 1:length(cluId)
     
 %     subplot(5,1,1); hold on
 %     
-%     t = [pre+0.2:0.001:post-0.2];
-%     plot(t,nanmean(RR),'--','color',[0.4 0 0.2])
-%     hold on
-%     plot(t,nanmean(RL),'-','color',[ 0.8 0 0]);
-%     hold on
-%     plot(t,nanmean(GR),'--','color',[0 0.4 0.2])
-%     hold on
-%     plot(t,nanmean(GL),'-','color',[ 0.0 0.8 0]);
-%     hold on
-%     
-%     xline([0],'color','k','linestyle','--');
-%     yline([5],'color','k','linestyle','--');
-% 
-%     title(['cluster: ' num2str(id)])
+    t = [pre+0.2:0.001:post-0.2];
+    plot(t,nanmean(RR),'--','color',[0.4 0 0.2])
+    hold on
+    plot(t,nanmean(RL),'-','color',[ 0.8 0 0]);
+    hold on
+    plot(t,nanmean(GR),'--','color',[0 0.4 0.2])
+    hold on
+    plot(t,nanmean(GL),'-','color',[ 0.0 0.8 0]);
+    hold on
+    
+    xline([0],'color','k','linestyle','--');
+    yline([5],'color','k','linestyle','--');
+
+    title(['cluster: ' num2str(id)])
 %     set(gcf,'position',[1000,1000,5000,5000])
 
-%     pause();
+    pause();
 
 
     firingRatesAverage(jj,1,1,:) = nanmean(RL);

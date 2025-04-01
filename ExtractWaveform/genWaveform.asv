@@ -10,40 +10,48 @@ clear; close all; clc
 % myKsDir1 = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_imec0/';
 % filename = '4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0_t0.imec0.ap.bin';
 
-myKsDir1 = '/media/chandramoulichandrasekaran/TianSSD/testNeuropixel/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0/TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0';
-filename = 'TIBERIUS_DLPFC_COLGRID_0613_TFD_bottombank_2_g0_imec0.ap.bin';
+
+% load a cluster info
+% myKsDir1 = '/home/chandlab/HDD1/NPixExps/Tiberius_CHKDLAY_DLPFC_0328_bank1_g0/Tiberius_CHKDLAY_DLPFC_0328_bank1_g0_imec0/';
+
+myKsDir1 = ('~/HDD1/NPixExps/TIBERIUS_CHKDLAY_DLPFC_20240821_g0/TIBERIUS_CHKDLAY_DLPFC_20240821_g0_imec0/kilosort4/');
+
+clusterInfo = tdfread([myKsDir1 'cluster_info.tsv']);
 
 % add path to Dan's package
-addpath('~/Documents/neuropixel-utils');
+addpath(genpath('/home/chandlab/Documents/NpxPostProcessing/utils/neuropixel-utils/'));
 
-channelMapFile = 'neuropixPhase3A_kilosortChanMap.mat';
+channelMapFile = 'neuropixPhase3B2_kilosortChanMap.mat';
+channelMapFile = '~/Desktop/on.mat';
 
-imec = Neuropixel.ImecDataset(myKsDir1, 'channelMap', channelMapFile);
+imec = Neuropixel.ImecDataset(myKsDir1, 'channelMap', 'phase3b2');
 
-ks = Neuropixel.KilosortDataset(myKsDir1, 'channelMap', channelMapFile);
+ks = Neuropixel.KilosortDataset(myKsDir1, 'channelMap', 'phase3b2');
 ks.load();
 
 metrics = ks.computeMetrics();
 
+
 % plot all templete waveforms: what is plotted here are templates
 figure('Position', [1000,1000,1000,2000]); hold on
-metrics.plotClusterWaveformAtCentroid()
+metrics.plotClusterWaveformAtCentroid('waveformScale', 5, 'z_scored', true, 'posNeg', true, 'waveformHeight', 20)
+% print('-painters', '-depsc', '~/Desktop/WaveformsAll06328_bank0.eps', '-r300')
 
-print('-painters', '-depsc', '~/Desktop/waveformsAll.eps', '-r300')
 
 %% extract raw waveforms
 % all of the channel id here has base of 1, while channel id in phy has
 % base of 0
 
 % load a cluster info
-myKsDir = '/home/chandramoulichandrasekaran/4_25_TibsNeuropixelTest_Bottom_CFD2_noEyeTrack_g0/';
+myKsDir = ('/home/chandlab/HDD1/NPixExps/Tiberius_CHKDLAY_DLPFC_0326_bank0_g0/Tiberius_CHKDLAY_DLPFC_0326_bank0_g0_imec0/');
 clusterInfo = tdfread([myKsDir 'cluster_info.tsv']);
 
 id = 10;
+% clusterId: 0 based; channelId: 0 based
 clusterId = clusterInfo.cluster_id(id);
 % plot all spikes
 % n_spikes = clusterInfo.n_spikes(id);
-% plot 50 spikes
+% plot certain number of spikes
 n_spikes = 100;
 
 % plot best channel waveforms
